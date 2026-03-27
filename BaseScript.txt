@@ -1,0 +1,75 @@
+-- 定义一个状态变量，记录当前是“锁死”还是“松开”
+-- false = 没在跑，true = 正在按着
+local is_active = false
+
+function OnEvent(event, arg)
+    -- 这里 arg == 4 代表鼠标侧键4 (G4/后退键)
+    -- 如果你想用侧键5，改成 arg == 5
+    -- 如果想用中键，改成 arg == 3
+    OutputLogMessage("Event: "..event.." Arg: "..arg.."")
+    if event == "MOUSE_BUTTON_PRESSED" then
+    
+        if is_active == true then
+            -- 【关闭模式】
+            -- 已经在跑了，再按一次是为了停止
+            
+            ReleaseKey("a")         -- 松开 A
+            ReleaseKey("s")         -- 松开 S
+            ReleaseKey("d")         -- 松开 D
+            ReleaseMouseButton(1)   -- 松开 左键
+            
+            -- 标记状态为：停止
+            is_active = false
+            OutputLogMessage("宏已停止：按键已释放\n")
+        end
+        
+        if arg == 8 and is_active == false then
+            -- 【开启模式】
+            -- 还没开始跑，所以现在按下所有键
+            PressAndReleaseKey("4")
+            RandomSleep(250, 400)
+            PressAndReleaseMouseButton(1)
+            RandomSleep(700, 1000)
+            PressAndReleaseKey("3")
+            RandomSleep(250, 400)
+            
+            PressMouseButton(1)     -- 按下 左键 (不松开)
+            RandomSleep(250, 350)
+            PressKey("a")           -- 按下 A (不松开)
+            PressKey("s")           -- 按下 S (不松开)
+            
+            -- 标记状态为：正在运行
+            is_active = true
+            OutputLogMessage("宏已开启：按键已锁死\n") 
+        end
+        
+        
+        if arg == 7 and is_active == false then
+            -- 【开启模式】
+            -- 还没开始跑，所以现在按下所有键
+            PressAndReleaseKey("4")
+            RandomSleep(250, 400)
+            PressAndReleaseMouseButton(1)
+            RandomSleep(700, 1000)
+            PressAndReleaseKey("3")
+            RandomSleep(250, 400)
+            
+            PressMouseButton(1)     -- 按下 左键 (不松开)
+            RandomSleep(250, 350)
+            PressKey("s")           -- 按下 S (不松开)
+            PressKey("d")           -- 按下 D (不松开)
+            
+            -- 标记状态为：正在运行
+            is_active = true
+            OutputLogMessage("宏已开启：按键已锁死\n") 
+        end
+        
+    end
+end
+
+function RandomSleep(min, max)
+    local delay = math.random(min, max)
+    Sleep(delay)
+    -- (可选) 在控制台打印睡了多久，方便调试
+    -- OutputLogMessage("随机等待: %d ms\n", delay)
+end
